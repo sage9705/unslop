@@ -1,0 +1,162 @@
+openapi: 3.0.3
+info:
+  title: Task Management API
+  version: 1.0.0
+  description: Resource-oriented API for users, projects, and tasks.
+
+paths:
+  /users:
+    get:
+      summary: List users
+      parameters:
+        - $ref: "#/components/parameters/LimitParam"
+        - $ref: "#/components/parameters/OffsetParam"
+      responses:
+        "200":
+          description: Paginated list of users
+    post:
+      summary: Create a user
+      responses:
+        "201":
+          description: User created
+        "400":
+          description: Validation error
+        "409":
+          description: Email already exists
+
+  /users/{id}:
+    get:
+      summary: Retrieve a user
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: User found
+        "404":
+          description: User not found
+
+  /projects:
+    get:
+      summary: List projects
+      parameters:
+        - $ref: "#/components/parameters/LimitParam"
+        - $ref: "#/components/parameters/OffsetParam"
+      responses:
+        "200":
+          description: Paginated list of projects
+    post:
+      summary: Create a project
+      responses:
+        "201":
+          description: Project created
+        "400":
+          description: Validation error
+        "404":
+          description: Owner user not found
+
+  /projects/{id}:
+    get:
+      summary: Retrieve a project
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Project found
+        "404":
+          description: Project not found
+
+  /projects/{id}/tasks:
+    get:
+      summary: List tasks in a project
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+        - name: completed
+          in: query
+          schema:
+            type: boolean
+        - name: priority
+          in: query
+          schema:
+            type: string
+            enum: [low, medium, high]
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [id, -id, created_at, -created_at, priority, -priority]
+        - $ref: "#/components/parameters/LimitParam"
+        - $ref: "#/components/parameters/OffsetParam"
+      responses:
+        "200":
+          description: Paginated list of project tasks
+        "400":
+          description: Invalid query parameters
+        "404":
+          description: Project not found
+    post:
+      summary: Create a task in a project
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "201":
+          description: Task created
+        "400":
+          description: Validation error
+        "404":
+          description: Project or assignee not found
+
+  /tasks/{id}:
+    get:
+      summary: Retrieve a task
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Task found
+        "404":
+          description: Task not found
+    patch:
+      summary: Partially update a task
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Task updated
+        "400":
+          description: Validation error
+        "404":
+          description: Task or assignee not found
+    delete:
+      summary: Delete a task
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "204":
+          description: Task deleted
+        "404":
+          description: Task not found
+
+components:
+  parameters:
+    IdParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    LimitParam:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    OffsetParam:
+      name: offset
+      in: query
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
